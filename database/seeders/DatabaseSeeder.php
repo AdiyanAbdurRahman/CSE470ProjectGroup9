@@ -17,5 +17,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
             'transaction_pin' => Hash::make('1234'),
         ]);
+
+        $this->call(BillerSeeder::class);
     }
 }
