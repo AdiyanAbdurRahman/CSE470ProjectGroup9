@@ -26,6 +26,7 @@
             @else
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <a href="{{ route('profile.show') }}">Profile</a>
+                <a href="{{ route('payments.form') }}">Pay Bills</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
                 @csrf <button style="margin:0;padding:4px 10px">Logout</button>
