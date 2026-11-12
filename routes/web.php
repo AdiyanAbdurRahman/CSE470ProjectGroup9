@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BillPaymentController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -25,6 +26,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/profile/pin', [ProfileController::class, 'pinForm'])->name('pin.form');
         Route::put('/profile/pin', [ProfileController::class, 'updatePin'])
             ->middleware('throttle:5,1')->name('pin.update');
+
+        // ===== F11: Utility bill payment =====
+        Route::get('/payments', [BillPaymentController::class, 'form'])->name('payments.form');
+        Route::post('/payments/preview', [BillPaymentController::class, 'preview'])->name('payments.preview');
+        Route::post('/payments/pay', [BillPaymentController::class, 'pay'])
+            ->middleware('throttle:5,1')->name('payments.pay');
     });
 
     Route::middleware('role:admin')->group(function () {
