@@ -1,19 +1,51 @@
+
 @extends('layout')
 
 @section('content')
 
+@php
+    $type = $transaction->type;
+    $status = strtolower($transaction->status);
+
+    $isSuccessful = in_array($status, ['successful', 'success']);
+
+    $title = match ($type) {
+        'wallet_topup' => 'Wallet Top-up',
+        'bill_payment' => 'Bill Payment',
+        'transfer_debit' => 'Money Transfer',
+        'transfer_credit' => 'Money Received',
+        default => ucwords(str_replace('_', ' ', $type)),
+    };
+
+    $amountLabel = match ($type) {
+        'wallet_topup' => 'Amount Added',
+        'transfer_credit' => 'Amount Received',
+        default => 'Transaction Amount',
+    };
+
+    $amountPrefix = match ($type) {
+        'wallet_topup', 'transfer_credit' => '+ ',
+        'bill_payment', 'transfer_debit' => '− ',
+        default => '',
+    };
+
+    $statusColor = $isSuccessful ? '#198754' : '#dc3545';
+@endphp
+
 <div style="text-align:center;margin-bottom:25px;">
 
-    <div style="font-size:55px;color:#198754;">
-        ✓
+    <div style="font-size:55px;color:{{ $statusColor }};">
+        {{ $isSuccessful ? '✓' : '✕' }}
     </div>
 
-    <h2 style="color:#198754;margin:5px 0;">
-        Top-up Successful!
+    <h2 style="color:{{ $statusColor }};margin:5px 0;">
+        {{ $title }} {{ $isSuccessful ? 'Successful!' : 'Rejected' }}
     </h2>
 
     <p style="color:#666;font-size:14px;">
-        Your wallet has been credited successfully.
+        {{ $isSuccessful
+            ? 'Your transaction has been processed successfully.'
+            : 'Your transaction was not completed successfully.' }}
     </p>
 
 </div>
@@ -23,11 +55,11 @@
     <div style="text-align:center;margin-bottom:20px;">
 
         <p style="font-size:13px;color:#666;margin:0;">
-            Amount Added
+            {{ $amountLabel }}
         </p>
 
-        <h1 style="color:#198754;margin:8px 0;">
-            + ৳{{ number_format((float)$transaction->amount, 2) }}
+        <h1 style="color:{{ $statusColor }};margin:8px 0;">
+            {{ $amountPrefix }}৳{{ number_format((float)$transaction->amount, 2) }}
         </h1>
 
     </div>
@@ -42,22 +74,36 @@
             {{ $transaction->reference_number }}
         </p>
 
+        @if($transaction->customer_reference)
+            <p>
+                <strong>Customer Reference:</strong>
+                {{ $transaction->customer_reference }}
+            </p>
+        @endif
+
+        @if($transaction->transfer_reference)
+            <p>
+                <strong>Transfer Reference:</strong>
+                {{ $transaction->transfer_reference }}
+            </p>
+        @endif
+
         <p>
             <strong>Transaction Type:</strong>
-            {{ ucwords(str_replace('_', ' ', $transaction->type)) }}
+            {{ $title }}
         </p>
 
         <p>
             <strong>Status:</strong>
 
-            <span style="color:#198754;font-weight:bold;">
+            <span style="color:{{ $statusColor }};font-weight:bold;">
                 {{ ucfirst($transaction->status) }}
             </span>
         </p>
 
         <p>
             <strong>Description:</strong>
-            {{ $transaction->description }}
+            {{ $transaction->description ?? '—' }}
         </p>
 
         <p>
@@ -71,9 +117,9 @@
 
 <div style="margin-top:20px;">
 
-    <a href="{{ route('wallet.index') }}"
+    <a href="{{ route('transactions.index') }}"
        style="display:block;text-align:center;background:#0b5ed7;color:white;padding:12px;text-decoration:none;border-radius:5px;">
-        Return to My Wallet
+        Return to Transaction History
     </a>
 
 </div>

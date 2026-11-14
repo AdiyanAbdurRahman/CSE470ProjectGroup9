@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Biller;
 use App\Models\BillPayment;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class BillPaymentController extends Controller
 {
@@ -24,7 +26,7 @@ class BillPaymentController extends Controller
             'reference_number' => 'required|string|max:50',
         ]);
 
-        $biller = Biller::find($request->biller_id);
+        $biller = Biller::findOrFail($request->biller_id);
         $amount = $biller->sample_amount;
 
         return view('payments.preview', [
@@ -39,29 +41,65 @@ class BillPaymentController extends Controller
         $request->validate([
             'biller_id' => 'required|exists:billers,id',
             'reference_number' => 'required|string|max:50',
-            'pin' => 'required',
+            'pin' => 'required|string',
         ]);
 
         $user = $request->user();
 
-        $pinIsCorrect = Hash::check($request->pin, $user->transaction_pin);
-
-        if ($pinIsCorrect == false) {
-            return redirect()->route('payments.form')
+        // Verify the customer's transaction PIN.
+        if (
+            !$user->transaction_pin ||
+            !Hash::check($request->pin, $user->transaction_pin)
+        ) {
+            return redirect()
+                ->route('payments.form')
                 ->withErrors(['pin' => 'Wrong PIN. Please try again.'])
-                ->withInput();
+                ->withInput($request->except('pin'));
         }
 
-        $biller = Biller::find($request->biller_id);
-        $amount = $biller->sample_amount;
+        $biller = Biller::findOrFail($request->biller_id);
+        $amount = number_format((float) $biller->sample_amount, 2, '.', '');
 
-        // TODO: frozen account check (Arnob F04)
+        // Ensure the customer has a wallet.
+        $user->wallet()->firstOrCreate(
+            [],
+            ['balance' => 0.00]
+        );
 
-        DB::beginTransaction();
+        // Convert monetary values to integer cents for comparison.
+        $amountInCents = (int) str_replace('.', '', $amount);
 
-        try {
-            // TODO: wallet debit and transaction row (Adiyan)
+        // Generate a unique reference for the shared transaction history.
+        $transactionReference = 'BILL-' . Str::upper((string) Str::uuid());
 
+        // Deduction and both records are committed together.
+        $paymentSuccessful = DB::transaction(function () use (
+            $user,
+            $biller,
+            $amount,
+            $amountInCents,
+            $request,
+            $transactionReference
+        ) {
+            $wallet = $user->wallet()
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $balanceInCents = (int) str_replace(
+                '.',
+                '',
+                number_format((float) $wallet->balance, 2, '.', '')
+            );
+
+            // Prevent payment if the wallet balance is insufficient.
+            if ($balanceInCents < $amountInCents) {
+                return false;
+            }
+
+            // Deduct the bill amount from the wallet.
+            $wallet->decrement('balance', $amount);
+
+            // Save the original bill payment record.
             BillPayment::create([
                 'user_id' => $user->id,
                 'biller_id' => $biller->id,
@@ -70,15 +108,34 @@ class BillPaymentController extends Controller
                 'status' => 'success',
             ]);
 
-            DB::commit();
-        } catch (\Exception $e) {
-            DB::rollBack();
+            // Save the shared transaction history record.
+            Transaction::create([
+                'user_id' => $user->id,
+                'wallet_id' => $wallet->id,
+                'reference_number' => $transactionReference,
+                'customer_reference' => $request->reference_number,
+                'type' => 'bill_payment',
+                'amount' => $amount,
+                'status' => 'successful',
+                'description' => $biller->name .
+                    ' bill payment - Customer reference: ' .
+                    $request->reference_number,
+            ]);
 
-            return redirect()->route('payments.form')
-                ->withErrors(['pin' => 'Payment failed. Please try again.']);
+            return true;
+        });
+
+        if (!$paymentSuccessful) {
+            return redirect()
+                ->route('payments.form')
+                ->withErrors([
+                    'pin' => 'Insufficient wallet balance. Please top up your wallet.',
+                ])
+                ->withInput($request->except('pin'));
         }
 
-        return redirect()->route('payments.form')
-            ->with('success', 'Bill paid successfully.');
+        return redirect()
+            ->route('payments.form')
+            ->with('success', 'Bill paid successfully using your wallet!');
     }
 }

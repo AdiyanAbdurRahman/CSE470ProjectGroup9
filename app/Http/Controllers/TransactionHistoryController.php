@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\BillPayment;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 
 class TransactionHistoryController extends Controller
@@ -10,7 +10,7 @@ class TransactionHistoryController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'reference' => ['nullable', 'string', 'max:50'],
+            'reference' => ['nullable', 'string', 'max:100'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'amount_min' => ['nullable', 'numeric', 'min:0'],
@@ -18,16 +18,22 @@ class TransactionHistoryController extends Controller
             'type' => ['nullable', 'string', 'max:50'],
         ]);
 
-        // F16 currently reads the payment records already stored by this project.
-        // Scope every query to the signed-in customer to prevent data leakage.
-        $query = BillPayment::query()
-            ->with('biller')
+        // Only retrieve transactions belonging to the logged-in customer.
+        $query = Transaction::query()
             ->where('user_id', $request->user()->id);
 
+        // Search all three reference numbers.
         if (!empty($filters['reference'])) {
-            $query->where('reference_number', 'like', '%' . $filters['reference'] . '%');
+            $reference = $filters['reference'];
+
+            $query->where(function ($subQuery) use ($reference) {
+                $subQuery->where('reference_number', 'like', "%{$reference}%")
+                    ->orWhere('customer_reference', 'like', "%{$reference}%")
+                    ->orWhere('transfer_reference', 'like', "%{$reference}%");
+            });
         }
 
+        // Filter by date range.
         if (!empty($filters['date_from'])) {
             $query->whereDate('created_at', '>=', $filters['date_from']);
         }
@@ -36,31 +42,39 @@ class TransactionHistoryController extends Controller
             $query->whereDate('created_at', '<=', $filters['date_to']);
         }
 
+        // Filter by minimum amount.
         if (isset($filters['amount_min']) && $filters['amount_min'] !== '') {
             $query->where('amount', '>=', $filters['amount_min']);
         }
 
+        // Filter by maximum amount.
         if (isset($filters['amount_max']) && $filters['amount_max'] !== '') {
             $query->where('amount', '<=', $filters['amount_max']);
         }
 
+        // Filter by transaction type.
         if (!empty($filters['type'])) {
-            $query->whereHas('biller', function ($billerQuery) use ($filters) {
-                $billerQuery->where('type', $filters['type']);
-            });
+            $query->where('type', $filters['type']);
         }
 
-        $transactions = $query->latest('created_at')
+        // Latest transactions first.
+        $transactions = $query
+            ->latest('created_at')
             ->paginate(10)
             ->withQueryString();
 
-        // Available categories are derived from billers already in the database.
-        $transactionTypes = \App\Models\Biller::query()
+        // Get available transaction types for this customer.
+        $transactionTypes = Transaction::query()
+            ->where('user_id', $request->user()->id)
             ->select('type')
             ->distinct()
             ->orderBy('type')
             ->pluck('type');
 
-        return view('transactions.index', compact('transactions', 'transactionTypes', 'filters'));
+        return view('transactions.index', compact(
+            'transactions',
+            'transactionTypes',
+            'filters'
+        ));
     }
 }
