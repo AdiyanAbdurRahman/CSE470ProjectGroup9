@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BillPaymentController;
+use App\Http\Controllers\WalletController;
+use App\Http\Controllers\TransferController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -32,6 +34,33 @@ Route::middleware('auth')->group(function () {
         Route::post('/payments/preview', [BillPaymentController::class, 'preview'])->name('payments.preview');
         Route::post('/payments/pay', [BillPaymentController::class, 'pay'])
             ->middleware('throttle:5,1')->name('payments.pay');
+        
+        // ===== F06: Simulated Wallet Top-up =====
+
+        Route::get('/wallet', [WalletController::class, 'index'])
+        ->name('wallet.index');
+
+        Route::get('/wallet/topup', [WalletController::class, 'topup'])
+        ->name('wallet.topup');
+
+        Route::post('/wallet/topup', [WalletController::class, 'processTopup'])
+        ->middleware('throttle:5,1')
+        ->name('wallet.process');
+
+        Route::get('/wallet/receipt/{transaction}', [WalletController::class, 'receipt'])
+        ->name('wallet.receipt');
+
+        // ===== F07: Transfering fund customer to customer =====
+
+        Route::get('/transfer', [TransferController::class, 'create'])
+            ->name('transfer.create');
+
+        Route::post('/transfer', [TransferController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('transfer.store');
+
+        Route::get('/transfer/receipt/{transferReference}', [TransferController::class, 'receipt'])
+            ->name('transfer.receipt');
     });
 
     Route::middleware('role:admin')->group(function () {

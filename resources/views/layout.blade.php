@@ -27,6 +27,8 @@
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <a href="{{ route('profile.show') }}">Profile</a>
                 <a href="{{ route('payments.form') }}">Pay Bills</a>
+                <a href="{{ route('wallet.index') }}">Wallet</a>
+                <a href="{{ route('transfer.create') }}">Transfer Money</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
                 @csrf <button style="margin:0;padding:4px 10px">Logout</button>
