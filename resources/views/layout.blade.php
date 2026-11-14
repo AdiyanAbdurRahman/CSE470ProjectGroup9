@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,6 +28,8 @@
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <a href="{{ route('profile.show') }}">Profile</a>
                 <a href="{{ route('payments.form') }}">Pay Bills</a>
+                <a href="{{ route('wallet.index') }}">Wallet</a>
+                <a href="{{ route('transfer.create') }}">Transfer Money</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
