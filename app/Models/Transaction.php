@@ -10,6 +10,7 @@ class Transaction extends Model
         'user_id',
         'wallet_id',
         'reference_number',
+        'customer_reference',
         'transfer_reference',
         'type',
         'amount',
