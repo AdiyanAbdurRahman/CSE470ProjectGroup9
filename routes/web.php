@@ -3,6 +3,8 @@
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\IdentityVerificationController;
+use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
@@ -22,6 +24,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:customer')->group(function () {
         Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+        Route::get('/verification', [IdentityVerificationController::class, 'show'])->name('verification.show');
+        Route::post('/verification', [IdentityVerificationController::class, 'store'])->name('verification.store');
+        Route::resource('beneficiaries', BeneficiaryController::class)->except(['show']);
 
         Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
