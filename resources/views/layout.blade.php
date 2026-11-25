@@ -30,6 +30,7 @@
                 <a href="{{ route('verification.show') }}">Verification</a>
                 <a href="{{ route('beneficiaries.index') }}">Beneficiaries</a>
                 <a href="{{ route('payments.form') }}">Pay Bills</a>
+                <a href="{{ route('recharge.form') }}">Recharge</a>
                 <a href="{{ route('wallet.index') }}">Wallet</a>
                 <a href="{{ route('transfer.create') }}">Transfer Money</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>

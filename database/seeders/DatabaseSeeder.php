@@ -19,5 +19,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(BillerSeeder::class);
+        $this->call(OperatorSeeder::class);
     }
 }
