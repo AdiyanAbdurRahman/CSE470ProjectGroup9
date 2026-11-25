@@ -6,6 +6,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\IdentityVerificationController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\BillPaymentController;
+use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/payments/preview', [BillPaymentController::class, 'preview'])->name('payments.preview');
         Route::post('/payments/pay', [BillPaymentController::class, 'pay'])
             ->middleware('throttle:5,1')->name('payments.pay');
+
+        // F12: Mobile recharge
+        Route::get('/recharge', [RechargeController::class, 'form'])->name('recharge.form');
+        Route::post('/recharge/pay', [RechargeController::class, 'pay'])
+            ->middleware('throttle:5,1')->name('recharge.pay');
 
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])
