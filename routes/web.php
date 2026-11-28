@@ -8,6 +8,7 @@ use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +56,14 @@ Route::middleware('auth')->group(function () {
             ->middleware('throttle:5,1')->name('savings.add');
         Route::delete('/savings/{id}', [SavingsGoalController::class, 'destroy'])
             ->middleware('throttle:5,1')->name('savings.destroy');
+
+        // F14: Recurring bills
+        Route::get('/recurring', [RecurringBillController::class, 'index'])->name('recurring.index');
+        Route::post('/recurring', [RecurringBillController::class, 'store'])
+            ->middleware('throttle:5,1')->name('recurring.store');
+        Route::get('/recurring/{id}/edit', [RecurringBillController::class, 'edit'])->name('recurring.edit');
+        Route::put('/recurring/{id}', [RecurringBillController::class, 'update'])->name('recurring.update');
+        Route::delete('/recurring/{id}', [RecurringBillController::class, 'cancel'])->name('recurring.cancel');
 
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])

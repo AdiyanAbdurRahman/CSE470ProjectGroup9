@@ -1,25 +1,33 @@
 @extends('layout')
 
 @section('content')
-    <h2>Pay a Utility Bill</h2>
 
-    @if ($errors->any())
-        <p class="error">{{ $errors->first() }}</p>
-    @endif
+<h2>Pay a Utility Bill</h2>
 
-    <form method="POST" action="{{ route('payments.preview') }}">
-        @csrf
+@if ($errors->any())
+    <div style="background:#f8d7da;color:#842029;padding:10px;border-radius:5px;margin-bottom:15px;font-size:14px;">
+        {{ $errors->first() }}
+    </div>
+@endif
 
-        <label>Biller</label>
-        <select name="biller_id" required>
-            @foreach ($billers as $biller)
-                <option value="{{ $biller->id }}">{{ $biller->name }} ({{ $biller->type }})</option>
-            @endforeach
-        </select>
+<form method="POST" action="{{ route('payments.preview') }}">
+    @csrf
 
-        <label>Account / Reference Number</label>
-        <input type="text" name="reference_number" value="{{ old('reference_number') }}" required>
+    <label>Biller</label>
+    <select name="biller_id" required
+            style="width:100%;padding:10px;border:1px solid #ccc;border-radius:5px;margin-top:4px;">
+        @foreach ($billers as $biller)
+            <option value="{{ $biller->id }}">{{ $biller->name }} ({{ $biller->type }})</option>
+        @endforeach
+    </select>
 
-        <button type="submit">Show Amount</button>
-    </form>
+    <label>Account / Reference Number</label>
+    <input type="text" name="reference_number" value="{{ old('reference_number') }}" required>
+
+    <button type="submit"
+            style="width:100%;background:#198754;padding:12px;border-radius:5px;">
+        Show Amount
+    </button>
+</form>
+
 @endsection
