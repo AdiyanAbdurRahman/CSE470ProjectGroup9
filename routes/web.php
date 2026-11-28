@@ -7,6 +7,7 @@ use App\Http\Controllers\IdentityVerificationController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\RechargeController;
+use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/recharge', [RechargeController::class, 'form'])->name('recharge.form');
         Route::post('/recharge/pay', [RechargeController::class, 'pay'])
             ->middleware('throttle:5,1')->name('recharge.pay');
+
+        // F15: Savings goals
+        Route::get('/savings', [SavingsGoalController::class, 'index'])->name('savings.index');
+        Route::post('/savings', [SavingsGoalController::class, 'store'])->name('savings.store');
+        Route::post('/savings/{id}/add', [SavingsGoalController::class, 'addMoney'])
+            ->middleware('throttle:5,1')->name('savings.add');
+        Route::delete('/savings/{id}', [SavingsGoalController::class, 'destroy'])
+            ->middleware('throttle:5,1')->name('savings.destroy');
 
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])
