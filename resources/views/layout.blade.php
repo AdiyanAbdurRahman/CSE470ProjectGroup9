@@ -31,6 +31,7 @@
                 <a href="{{ route('wallet.index') }}">Wallet</a>
                 <a href="{{ route('transfer.create') }}">Transfer Money</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>
+                <a href="{{ route('disputes.index') }}">Disputes</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
                 @csrf <button style="margin:0;padding:4px 10px">Logout</button>

@@ -7,6 +7,7 @@ use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DisputeController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -39,6 +40,14 @@ Route::middleware('auth')->group(function () {
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])
             ->name('transactions.index');
+        
+        // F18: Customer Transaction Dispute Submission
+        Route::get('/disputes', [DisputeController::class, 'index'])
+            ->name('disputes.index');
+
+        Route::post('/disputes', [DisputeController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('disputes.store');
 
         // F06: Simulated Wallet Top-up
         Route::get('/wallet', [WalletController::class, 'index'])

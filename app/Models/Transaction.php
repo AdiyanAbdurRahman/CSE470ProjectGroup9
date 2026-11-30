@@ -17,7 +17,10 @@ class Transaction extends Model
         'status',
         'description',
     ];
-
+    public function disputes()
+    {
+        return $this->hasMany(Dispute::class);
+    }
     protected function casts(): array
     {
         return [
