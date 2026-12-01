@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Models\Transaction;
+use App\Models\TransferLimit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -116,6 +117,13 @@ class TransferController extends Controller
 
                 if (!$lockedSenderWallet || !$lockedReceiverWallet) {
                     throw new \RuntimeException('A wallet could not be found.');
+                }
+                
+                // F10: Enforce the sender's transfer limits.
+                $limitError = TransferLimit::check($sender->id, $amountInCents);
+
+                if ($limitError !== null) {
+                    throw new \RuntimeException($limitError);
                 }
 
                 // Compare balances in cents to avoid floating-point comparisons.

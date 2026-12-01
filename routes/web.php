@@ -11,6 +11,8 @@ use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
+use App\Http\Controllers\CashOutController;
+use App\Http\Controllers\LimitController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -93,6 +95,27 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/transfer/receipt/{transferReference}', [TransferController::class, 'receipt'])
             ->name('transfer.receipt');
+
+        
+        // F08: Cash out to agent
+        Route::get('/cash-out', [CashOutController::class, 'create'])
+            ->name('cashout.create');
+
+        Route::post('/cash-out', [CashOutController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('cashout.store');
+
+        Route::get('/cash-out/receipt/{reference}', [CashOutController::class, 'receipt'])
+            ->name('cashout.receipt');
+
+        
+        // F10: Transfer limits
+        Route::get('/limits', [LimitController::class, 'edit'])
+            ->name('limits.edit');
+
+        Route::put('/limits', [LimitController::class, 'update'])
+            ->middleware('throttle:5,1')
+            ->name('limits.update');
     });
 
     Route::middleware('role:admin')->group(function () {

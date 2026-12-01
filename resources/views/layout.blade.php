@@ -35,6 +35,8 @@
                 <a href="{{ route('recurring.index') }}">Recurring</a>
                 <a href="{{ route('wallet.index') }}">Wallet</a>
                 <a href="{{ route('transfer.create') }}">Transfer Money</a>
+                <a href="{{ route('cashout.create') }}">Cash Out</a>
+                <a href="{{ route('limits.edit') }}">Limits</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
