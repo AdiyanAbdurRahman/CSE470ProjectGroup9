@@ -24,11 +24,13 @@
         @auth
             @if(auth()->user()->isAdmin())
                 <a href="{{ route('admin.dashboard') }}">Admin</a>
+                <a href="{{ route('admin.freeze.index') }}">Frozen Accounts</a>
             @else
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <a href="{{ route('profile.show') }}">Profile</a>
                 <a href="{{ route('verification.show') }}">Verification</a>
                 <a href="{{ route('beneficiaries.index') }}">Beneficiaries</a>
+                <a href="{{ route('freeze.show') }}">Freeze</a>
                 <a href="{{ route('payments.form') }}">Pay Bills</a>
                 <a href="{{ route('recharge.form') }}">Recharge</a>
                 <a href="{{ route('savings.index') }}">Savings</a>

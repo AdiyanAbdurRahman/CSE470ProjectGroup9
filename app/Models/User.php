@@ -21,6 +21,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_frozen' => 'boolean',
+            'frozen_at' => 'datetime',
+            'reactivation_requested_at' => 'datetime',
         ];
     }
 
