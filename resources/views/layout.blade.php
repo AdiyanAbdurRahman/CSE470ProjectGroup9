@@ -36,6 +36,7 @@
                 <a href="{{ route('recharge.form') }}">Recharge</a>
                 <a href="{{ route('savings.index') }}">Savings</a>
                 <a href="{{ route('recurring.index') }}">Recurring</a>
+                <a href="{{ route('split.index') }}">Split Expenses</a>
                 <a href="{{ route('wallet.index') }}">Wallet</a>
                 <a href="{{ route('transfer.create') }}">Transfer Money</a>
                 <a href="{{ route('cashout.create') }}">Cash Out</a>

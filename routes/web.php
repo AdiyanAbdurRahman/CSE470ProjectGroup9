@@ -9,6 +9,7 @@ use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\RecurringBillController;
+use App\Http\Controllers\ExpenseSplitController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\CashOutController;
@@ -72,6 +73,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/recurring/{id}/edit', [RecurringBillController::class, 'edit'])->name('recurring.edit');
         Route::put('/recurring/{id}', [RecurringBillController::class, 'update'])->name('recurring.update');
         Route::delete('/recurring/{id}', [RecurringBillController::class, 'cancel'])->name('recurring.cancel');
+
+        // F13: Group expense splitting
+        Route::get('/split', [ExpenseSplitController::class, 'index'])->name('split.index');
+        Route::get('/split/create', [ExpenseSplitController::class, 'create'])->name('split.create');
+        Route::post('/split', [ExpenseSplitController::class, 'store'])->name('split.store');
+        Route::post('/split/{id}/pay', [ExpenseSplitController::class, 'pay'])
+            ->middleware(['throttle:5,1', 'not.frozen'])->name('split.pay');
+
 
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])
