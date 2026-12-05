@@ -25,6 +25,7 @@
             @if(auth()->user()->isAdmin())
                 <a href="{{ route('admin.dashboard') }}">Admin</a>
                 <a href="{{ route('admin.freeze.index') }}">Frozen Accounts</a>
+                <a href="{{ route('admin.verification.index') }}">Verifications</a>
             @else
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <a href="{{ route('profile.show') }}">Profile</a>

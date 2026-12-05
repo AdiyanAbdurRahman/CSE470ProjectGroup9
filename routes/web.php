@@ -15,6 +15,7 @@ use App\Http\Controllers\CashOutController;
 use App\Http\Controllers\LimitController;
 use App\Http\Controllers\FreezeController;
 use App\Http\Controllers\AdminFreezeController;
+use App\Http\Controllers\AdminVerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -128,5 +129,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/freeze', [AdminFreezeController::class, 'index'])->name('admin.freeze.index');
         Route::post('/admin/freeze/{user}/approve', [AdminFreezeController::class, 'approve'])->name('admin.freeze.approve');
         Route::post('/admin/freeze/{user}/reject', [AdminFreezeController::class, 'reject'])->name('admin.freeze.reject');
+        Route::get('/admin/verifications', [AdminVerificationController::class, 'index'])->name('admin.verification.index');
+        Route::get('/admin/verifications/{verification}/document', [AdminVerificationController::class, 'document'])->name('admin.verification.document');
+        Route::get('/admin/verifications/{verification}/file', [AdminVerificationController::class, 'file'])->name('admin.verification.file');
+        Route::post('/admin/verifications/{verification}/approve', [AdminVerificationController::class, 'approve'])->name('admin.verification.approve');
+        Route::post('/admin/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])->name('admin.verification.reject');
     });
 });
