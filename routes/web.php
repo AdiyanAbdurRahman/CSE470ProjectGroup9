@@ -13,6 +13,9 @@ use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\CashOutController;
 use App\Http\Controllers\LimitController;
+use App\Http\Controllers\FreezeController;
+use App\Http\Controllers\AdminFreezeController;
+use App\Http\Controllers\AdminVerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -32,6 +35,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/verification', [IdentityVerificationController::class, 'show'])->name('verification.show');
         Route::post('/verification', [IdentityVerificationController::class, 'store'])->name('verification.store');
         Route::resource('beneficiaries', BeneficiaryController::class)->except(['show']);
+        Route::get('/freeze', [FreezeController::class, 'show'])->name('freeze.show');
+        Route::post('/freeze', [FreezeController::class, 'freeze'])->name('freeze.store');
+        Route::post('/freeze/reactivation', [FreezeController::class, 'requestReactivation'])->name('freeze.reactivate');
 
         Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -44,12 +50,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/payments', [BillPaymentController::class, 'form'])->name('payments.form');
         Route::post('/payments/preview', [BillPaymentController::class, 'preview'])->name('payments.preview');
         Route::post('/payments/pay', [BillPaymentController::class, 'pay'])
-            ->middleware('throttle:5,1')->name('payments.pay');
+            ->middleware(['throttle:5,1', 'not.frozen'])->name('payments.pay');
 
         // F12: Mobile recharge
         Route::get('/recharge', [RechargeController::class, 'form'])->name('recharge.form');
         Route::post('/recharge/pay', [RechargeController::class, 'pay'])
-            ->middleware('throttle:5,1')->name('recharge.pay');
+            ->middleware(['throttle:5,1', 'not.frozen'])->name('recharge.pay');
 
         // F15: Savings goals
         Route::get('/savings', [SavingsGoalController::class, 'index'])->name('savings.index');
@@ -90,7 +96,7 @@ Route::middleware('auth')->group(function () {
             ->name('transfer.create');
 
         Route::post('/transfer', [TransferController::class, 'store'])
-            ->middleware('throttle:5,1')
+            ->middleware(['throttle:5,1', 'not.frozen'])
             ->name('transfer.store');
 
         Route::get('/transfer/receipt/{transferReference}', [TransferController::class, 'receipt'])
@@ -102,7 +108,7 @@ Route::middleware('auth')->group(function () {
             ->name('cashout.create');
 
         Route::post('/cash-out', [CashOutController::class, 'store'])
-            ->middleware('throttle:5,1')
+            ->middleware(['throttle:5,1', 'not.frozen'])
             ->name('cashout.store');
 
         Route::get('/cash-out/receipt/{reference}', [CashOutController::class, 'receipt'])
@@ -120,5 +126,13 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/admin', fn () => view('admin.dashboard'))->name('admin.dashboard');
+        Route::get('/admin/freeze', [AdminFreezeController::class, 'index'])->name('admin.freeze.index');
+        Route::post('/admin/freeze/{user}/approve', [AdminFreezeController::class, 'approve'])->name('admin.freeze.approve');
+        Route::post('/admin/freeze/{user}/reject', [AdminFreezeController::class, 'reject'])->name('admin.freeze.reject');
+        Route::get('/admin/verifications', [AdminVerificationController::class, 'index'])->name('admin.verification.index');
+        Route::get('/admin/verifications/{verification}/document', [AdminVerificationController::class, 'document'])->name('admin.verification.document');
+        Route::get('/admin/verifications/{verification}/file', [AdminVerificationController::class, 'file'])->name('admin.verification.file');
+        Route::post('/admin/verifications/{verification}/approve', [AdminVerificationController::class, 'approve'])->name('admin.verification.approve');
+        Route::post('/admin/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])->name('admin.verification.reject');
     });
 });
