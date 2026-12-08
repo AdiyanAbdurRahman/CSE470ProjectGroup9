@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('bills:pay-recurring')->daily();
+
+Schedule::command('transfers:run-scheduled')->daily()->withoutOverlapping();
