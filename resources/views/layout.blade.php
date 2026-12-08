@@ -39,6 +39,7 @@
                 <a href="{{ route('split.index') }}">Split Expenses</a>
                 <a href="{{ route('wallet.index') }}">Wallet</a>
                 <a href="{{ route('transfer.create') }}">Transfer Money</a>
+                <a href="{{ route('scheduled.index') }}">Scheduled</a>
                 <a href="{{ route('cashout.create') }}">Cash Out</a>
                 <a href="{{ route('limits.edit') }}">Limits</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>

@@ -17,6 +17,7 @@ use App\Http\Controllers\LimitController;
 use App\Http\Controllers\FreezeController;
 use App\Http\Controllers\AdminFreezeController;
 use App\Http\Controllers\AdminVerificationController;
+use App\Http\Controllers\ScheduledTransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -131,6 +132,22 @@ Route::middleware('auth')->group(function () {
         Route::put('/limits', [LimitController::class, 'update'])
             ->middleware('throttle:5,1')
             ->name('limits.update');
+        
+        
+        // F09: Scheduled transfers
+        Route::get('/scheduled-transfers', [ScheduledTransferController::class, 'index'])
+            ->name('scheduled.index');
+
+        Route::get('/scheduled-transfers/create', [ScheduledTransferController::class, 'create'])
+            ->name('scheduled.create');
+
+        Route::post('/scheduled-transfers', [ScheduledTransferController::class, 'store'])
+            ->middleware(['throttle:5,1', 'not.frozen'])
+            ->name('scheduled.store');
+
+        Route::delete('/scheduled-transfers/{scheduledTransfer}', [ScheduledTransferController::class, 'cancel'])
+            ->middleware('throttle:5,1')
+            ->name('scheduled.cancel');
     });
 
     Route::middleware('role:admin')->group(function () {
