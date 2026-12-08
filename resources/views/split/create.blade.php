@@ -11,6 +11,8 @@
     button { padding: 12px; border-radius: 6px; font-weight: 600; }
     .friend-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .custom-box { display: none; width: 110px; }
+    input[type=radio], input[type=checkbox] { width: auto; margin: 0; }
+    .radio-label { display: inline-flex; align-items: center; gap: 6px; margin-top: 0; }
 </style>
 
 <h2>New Shared Expense</h2>
@@ -39,13 +41,13 @@
     <h3>Split Type</h3>
 
     <div style="margin-bottom:14px;">
-        <label>
+        <label class="radio-label">
             <input type="radio" name="split_type" value="equal" onclick="showCustomBoxes()"
                    {{ $pickedType == 'equal' ? 'checked' : '' }}>
             Equal
         </label>
         &nbsp;&nbsp;
-        <label>
+        <label class="radio-label">
             <input type="radio" name="split_type" value="custom" onclick="showCustomBoxes()"
                    {{ $pickedType == 'custom' ? 'checked' : '' }}>
             Custom
