@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountStatementController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
@@ -87,6 +88,13 @@ Route::middleware('auth')->group(function () {
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])
             ->name('transactions.index');
+        
+        // F17: Account Statement
+        Route::get('/account-statement', [AccountStatementController::class, 'index'])
+            ->name('statements.index');
+
+        Route::get('/account-statement/download', [AccountStatementController::class, 'download'])
+            ->name('statements.download');
         
         // F18: Customer Transaction Dispute Submission
         Route::get('/disputes', [DisputeController::class, 'index'])

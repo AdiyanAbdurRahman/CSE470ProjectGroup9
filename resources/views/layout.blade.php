@@ -43,6 +43,7 @@
                 <a href="{{ route('cashout.create') }}">Cash Out</a>
                 <a href="{{ route('limits.edit') }}">Limits</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>
+                <a href="{{ route('statements.index') }}">Account Statement</a>
                 <a href="{{ route('disputes.index') }}">Disputes</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
