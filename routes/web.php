@@ -22,6 +22,7 @@ use App\Http\Controllers\ScheduledTransferController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AdminDisputeController;
+use App\Http\Controllers\AdminFeeRuleController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -191,5 +192,20 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/disputes/{dispute}/reject', [AdminDisputeController::class, 'reject'])
             ->middleware('throttle:10,1')
             ->name('admin.disputes.reject');
+        // F20: Admin transaction fee management
+        Route::get('/admin/fee-rules', [AdminFeeRuleController::class, 'index'])
+            ->name('admin.fee-rules.index');
+
+        Route::post('/admin/fee-rules', [AdminFeeRuleController::class, 'store'])
+            ->name('admin.fee-rules.store');
+
+        Route::put('/admin/fee-rules/{feeRule}', [AdminFeeRuleController::class, 'update'])
+            ->name('admin.fee-rules.update');
+
+        Route::patch('/admin/fee-rules/{feeRule}/toggle', [AdminFeeRuleController::class, 'toggle'])
+            ->name('admin.fee-rules.toggle');
+
+        Route::delete('/admin/fee-rules/{feeRule}', [AdminFeeRuleController::class, 'destroy'])
+            ->name('admin.fee-rules.destroy');
     });
 });
