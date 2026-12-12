@@ -21,6 +21,7 @@ use App\Http\Controllers\AdminVerificationController;
 use App\Http\Controllers\ScheduledTransferController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DisputeController;
+use App\Http\Controllers\AdminDisputeController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -103,6 +104,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/disputes', [DisputeController::class, 'store'])
             ->middleware('throttle:5,1')
             ->name('disputes.store');
+        
+
 
         // F06: Simulated Wallet Top-up
         Route::get('/wallet', [WalletController::class, 'index'])
@@ -177,5 +180,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/verifications/{verification}/file', [AdminVerificationController::class, 'file'])->name('admin.verification.file');
         Route::post('/admin/verifications/{verification}/approve', [AdminVerificationController::class, 'approve'])->name('admin.verification.approve');
         Route::post('/admin/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])->name('admin.verification.reject');
+        // F19: Admin Dispute Review and Resolution
+        Route::get('/admin/disputes', [AdminDisputeController::class, 'index'])
+            ->name('admin.disputes.index');
+
+        Route::post('/admin/disputes/{dispute}/approve', [AdminDisputeController::class, 'approve'])
+            ->middleware('throttle:10,1')
+            ->name('admin.disputes.approve');
+
+        Route::post('/admin/disputes/{dispute}/reject', [AdminDisputeController::class, 'reject'])
+            ->middleware('throttle:10,1')
+            ->name('admin.disputes.reject');
     });
 });
