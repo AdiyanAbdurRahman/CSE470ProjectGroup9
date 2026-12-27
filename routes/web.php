@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountStatementController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
@@ -19,6 +20,9 @@ use App\Http\Controllers\AdminFreezeController;
 use App\Http\Controllers\AdminVerificationController;
 use App\Http\Controllers\ScheduledTransferController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DisputeController;
+use App\Http\Controllers\AdminDisputeController;
+use App\Http\Controllers\AdminFeeRuleController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -86,6 +90,23 @@ Route::middleware('auth')->group(function () {
         // F16: Transaction History
         Route::get('/transactions', [TransactionHistoryController::class, 'index'])
             ->name('transactions.index');
+        
+        // F17: Account Statement
+        Route::get('/account-statement', [AccountStatementController::class, 'index'])
+            ->name('statements.index');
+
+        Route::get('/account-statement/download', [AccountStatementController::class, 'download'])
+            ->name('statements.download');
+        
+        // F18: Customer Transaction Dispute Submission
+        Route::get('/disputes', [DisputeController::class, 'index'])
+            ->name('disputes.index');
+
+        Route::post('/disputes', [DisputeController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('disputes.store');
+        
+
 
         // F06: Simulated Wallet Top-up
         Route::get('/wallet', [WalletController::class, 'index'])
@@ -160,5 +181,31 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/verifications/{verification}/file', [AdminVerificationController::class, 'file'])->name('admin.verification.file');
         Route::post('/admin/verifications/{verification}/approve', [AdminVerificationController::class, 'approve'])->name('admin.verification.approve');
         Route::post('/admin/verifications/{verification}/reject', [AdminVerificationController::class, 'reject'])->name('admin.verification.reject');
+        // F19: Admin Dispute Review and Resolution
+        Route::get('/admin/disputes', [AdminDisputeController::class, 'index'])
+            ->name('admin.disputes.index');
+
+        Route::post('/admin/disputes/{dispute}/approve', [AdminDisputeController::class, 'approve'])
+            ->middleware('throttle:10,1')
+            ->name('admin.disputes.approve');
+
+        Route::post('/admin/disputes/{dispute}/reject', [AdminDisputeController::class, 'reject'])
+            ->middleware('throttle:10,1')
+            ->name('admin.disputes.reject');
+        // F20: Admin transaction fee management
+        Route::get('/admin/fee-rules', [AdminFeeRuleController::class, 'index'])
+            ->name('admin.fee-rules.index');
+
+        Route::post('/admin/fee-rules', [AdminFeeRuleController::class, 'store'])
+            ->name('admin.fee-rules.store');
+
+        Route::put('/admin/fee-rules/{feeRule}', [AdminFeeRuleController::class, 'update'])
+            ->name('admin.fee-rules.update');
+
+        Route::patch('/admin/fee-rules/{feeRule}/toggle', [AdminFeeRuleController::class, 'toggle'])
+            ->name('admin.fee-rules.toggle');
+
+        Route::delete('/admin/fee-rules/{feeRule}', [AdminFeeRuleController::class, 'destroy'])
+            ->name('admin.fee-rules.destroy');
     });
 });

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Models\TransactionFeeRule;
 
 class CashOutController extends Controller
 {
@@ -23,7 +24,9 @@ class CashOutController extends Controller
 
         return view('cashout.create', [
             'wallet' => $wallet,
-            'feePercent' => (float) config('bank.cash_out.fee_percent', 0),
+            'feeRule' => TransactionFeeRule::where('transaction_type', 'cash_out')
+                ->where('is_active', true)
+                ->first(),
             'minAmount' => config('bank.cash_out.min_amount', 1),
             'maxAmount' => config('bank.cash_out.max_amount'),
         ]);
@@ -76,10 +79,32 @@ class CashOutController extends Controller
         }
 
         // All money maths in integer cents.
-        $feePercent = (float) config('bank.cash_out.fee_percent', 0);
+        $feeRule = TransactionFeeRule::where('transaction_type', 'cash_out')
+            ->where('is_active', true)
+            ->first();
+
+        if (!$feeRule) {
+            return back()
+                ->withErrors(['amount' => 'Cash-out is currently unavailable because no active fee rule exists.'])
+                ->withInput($request->except('transaction_pin'));
+        }
+
         $amountCents = $this->toCents($data['amount']);
-        $feeCents = (int) round($amountCents * $feePercent / 100);
+
+        if ($feeRule->fee_type === 'percentage') {
+            $feeCents = (int) round(
+                $amountCents * (float) $feeRule->fee_value / 100
+            );
+        } else {
+            $feeCents = $this->toCents($feeRule->fee_value);
+        }
+
         $totalCents = $amountCents + $feeCents;
+
+        $feePercent = $feeRule->fee_type === 'percentage'
+            ? (float) $feeRule->fee_value
+            : null;
+
 
         $amount = $this->fromCents($amountCents);
         $fee = $this->fromCents($feeCents);
@@ -95,7 +120,7 @@ class CashOutController extends Controller
             DB::transaction(function () use (
                 $customer, $agent, $customerWallet, $agentWallet,
                 $amount, $fee, $total, $amountCents, $feeCents, $totalCents,
-                $feePercent, $reference
+                $feePercent, $feeRule, $reference
             ) {
                 // Lock wallets in ID order to reduce deadlock risk.
                 $wallets = Wallet::whereIn('id', [$customerWallet->id, $agentWallet->id])
@@ -151,7 +176,9 @@ class CashOutController extends Controller
                         'type' => 'cash_out_fee',
                         'amount' => $fee,
                         'status' => 'successful',
-                        'description' => 'Cash out fee (' . $feePercent . '%)',
+                        'description' => $feeRule->fee_type === 'percentage'
+                            ? 'Cash out fee (' . $feeRule->fee_value . '%)'
+                            : 'Cash out fixed fee (BDT ' . $feeRule->fee_value . ')',
                     ]);
                 }
 

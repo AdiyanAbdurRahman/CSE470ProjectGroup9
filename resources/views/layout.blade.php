@@ -26,6 +26,8 @@
                 <a href="{{ route('admin.dashboard') }}">Admin</a>
                 <a href="{{ route('admin.freeze.index') }}">Frozen Accounts</a>
                 <a href="{{ route('admin.verification.index') }}">Verifications</a>
+                <a href="{{ route('admin.disputes.index') }}">Disputes</a>
+                <a href="{{ route('admin.fee-rules.index') }}">Fee Rules</a>
             @else
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <a href="{{ route('profile.show') }}">Profile</a>
@@ -43,6 +45,8 @@
                 <a href="{{ route('cashout.create') }}">Cash Out</a>
                 <a href="{{ route('limits.edit') }}">Limits</a>
                 <a href="{{ route('transactions.index') }}">Transactions</a>
+                <a href="{{ route('statements.index') }}">Account Statement</a>
+                <a href="{{ route('disputes.index') }}">Disputes</a>
             @endif
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
                 @csrf <button style="margin:0;padding:4px 10px">Logout</button>

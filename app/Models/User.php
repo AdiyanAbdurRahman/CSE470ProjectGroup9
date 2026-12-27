@@ -10,6 +10,10 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public function disputes()
+    {
+        return $this->hasMany(Dispute::class);
+    }
     protected $fillable = [
         'name', 'email', 'phone', 'address', 'password', 'role', 'transaction_pin',
     ];

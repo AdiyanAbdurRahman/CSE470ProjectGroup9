@@ -1,9 +1,23 @@
+
 @extends('layout')
 
 @section('content')
     <h2>Cash Out</h2>
 
-    <p>Withdraw money through a registered agent. A fee of {{ $feePercent }}% is added to the amount.</p>
+    @if($feeRule)
+        <p>
+            Cash-out fee:
+            @if($feeRule->fee_type === 'percentage')
+                {{ number_format((float) $feeRule->fee_value, 2) }}%
+            @else
+                BDT {{ number_format((float) $feeRule->fee_value, 2) }}
+            @endif
+        </p>
+    @else
+        <p style="color:red;">
+            Cash-out is currently unavailable because no active fee rule exists.
+        </p>
+    @endif
 
     <p><strong>Wallet balance:</strong> {{ number_format((float) $wallet->balance, 2) }}</p>
 
@@ -39,6 +53,7 @@
             step="0.01"
             required
         >
+
         <p id="fee-preview" style="font-size:13px; color:#555; margin:6px 0 0;"></p>
 
         <label for="transaction_pin">Transaction PIN</label>
@@ -51,27 +66,40 @@
             required
         >
 
-        <button type="submit">Cash Out</button>
+        <button type="submit" @if(!$feeRule) disabled @endif>
+            Cash Out
+        </button>
     </form>
 
     <script>
         (function () {
-            const feePercent = @json($feePercent);
+            const feeRule = @json($feeRule ? [
+                'type' => $feeRule->fee_type,
+                'value' => (float) $feeRule->fee_value,
+            ] : null);
+
             const amountInput = document.getElementById('amount');
             const preview = document.getElementById('fee-preview');
 
             function updatePreview() {
-                const cents = Math.round((parseFloat(amountInput.value) || 0) * 100);
+                const amount = parseFloat(amountInput.value);
 
-                if (cents <= 0) {
+                if (!feeRule || !Number.isFinite(amount) || amount <= 0) {
                     preview.textContent = '';
                     return;
                 }
 
-                const feeCents = Math.round(cents * feePercent / 100);
+                const amountCents = Math.round(amount * 100);
+
+                const feeCents = feeRule.type === 'percentage'
+                    ? Math.round(amountCents * feeRule.value / 100)
+                    : Math.round(feeRule.value * 100);
+
+                const totalCents = amountCents + feeCents;
+
                 preview.textContent =
-                    'Fee: ' + (feeCents / 100).toFixed(2) +
-                    '  |  Total deducted: ' + ((cents + feeCents) / 100).toFixed(2);
+                    'Fee: BDT ' + (feeCents / 100).toFixed(2) +
+                    ' | Total deducted: BDT ' + (totalCents / 100).toFixed(2);
             }
 
             amountInput.addEventListener('input', updatePreview);
